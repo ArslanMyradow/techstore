@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechStore | Premium Electronics</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-wrapper">
+                <a href="index.html" class="logo">Tech<span>Store</span></a>
+                <nav class="nav">
+                    <a href="index.html" class="nav-link active">Products</a>
+                    <a href="categories.html" class="nav-link">Categories</a>
+                    <a href="deals.html" class="nav-link">Deals</a>
+                    <a href="about.html" class="nav-link">About</a>
+                    <a href="cart.html" class="nav-link cart-link">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-badge" id="cartBadge">0</span>
+                    </a>
+                </nav>
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search products...">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h1>TechStore</h1>
+                    <h2>Premium Electronics</h2>
+                    <p>Discover our curated collection of high-quality tech products</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="products-section">
+            <div class="container">
+                <div class="products-layout">
+                    <!-- Filters Sidebar - как на картинке -->
+                    <aside class="filters-sidebar">
+                        <h3>Filters</h3>
+                        
+                        <!-- Rating Filter - ЧЕКБОКСЫ -->
+                        <div class="filter-block">
+                            <h4>Rating</h4>
+                            <div class="rating-filters">
+                                <label class="filter-option">
+                                    <input type="checkbox" value="5"> 5+ Stars
+                                </label>
+                                <label class="filter-option">
+                                    <input type="checkbox" value="4"> 4+ Stars
+                                </label>
+                                <label class="filter-option">
+                                    <input type="checkbox" value="3"> 3+ Stars
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Price Range - СЛАЙДЕР -->
+                        <div class="filter-block">
+                            <h4>Price Range</h4>
+                            <div class="price-filter">
+                                <input type="range" id="priceSlider" min="0" max="3000" step="10" value="3000">
+                                <div class="price-values">
+                                    <span>$0</span>
+                                    <span>$3000</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button id="clearFilters" class="clear-filters-btn">Clear All Filters</button>
+                    </aside>
+                    
+                    <!-- Products Grid -->
+                    <div class="products-content">
+                        <div class="section-header">
+                            <h2>All Products</h2>
+                            <div class="sort-group">
+                                <label>Sort by:</label>
+                                <select id="sortSelect">
+                                    <option value="default">Default</option>
+                                    <option value="name-asc">Name (A-Z)</option>
+                                    <option value="name-desc">Name (Z-A)</option>
+                                    <option value="price-asc">Price (Low to High)</option>
+                                    <option value="price-desc">Price (High to Low)</option>
+                                    <option value="rating-desc">Rating (High to Low)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="products-count" id="productsCount"></div>
+                        <div class="products-grid" id="productsGrid"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h3>TechStore</h3>
+                    <p>Your trusted destination for premium electronics and tech accessories.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Products</a></li>
+                        <li><a href="categories.html">Categories</a></li>
+                        <li><a href="deals.html">Deals</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Customer Service</h3>
+                    <ul>
+                        <li><a href="#">Shipping Information</a></li>
+                        <li><a href="#">Returns & Exchanges</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Track Order</a></li>
+                        <li>Customer Support:<br>1-800-TECH-SHOP<br>support@techstore.com</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Newsletter</h3>
+                    <p>Subscribe for special offers!</p>
+                    <form class="newsletter-form">
+                        <input type="email" placeholder="Enter your email">
+                        <button type="submit">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 TechStore. All rights reserved.</p>
+                <div class="footer-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
