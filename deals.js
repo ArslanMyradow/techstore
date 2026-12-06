@@ -1,11 +1,19 @@
 let cart = JSON.parse(localStorage.getItem('cart')) || [];
+let products = [];
+
+async function fetchProducts() {
+    try {
+        products = await apiGetAllProducts();
+        renderDeals();
+    } catch (error) {
+        console.error("Ошибка загрузки:", error);
+        document.getElementById('dealsGrid').innerHTML = '<p style="color:red;">Ошибка сервера.</p>';
+    }
+}
 
 function updateCartBadge() {
     const badge = document.getElementById('cartBadge');
-    if (badge) {
-        const total = cart.reduce((sum, item) => sum + item.quantity, 0);
-        badge.textContent = total;
-    }
+    if (badge) badge.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
 }
 
 function addToCart(productId) {
@@ -16,12 +24,8 @@ function addToCart(productId) {
         existing.quantity++;
     } else {
         cart.push({
-            id: product.id,
-            name: product.name,
-            price: product.price * 0.8,
-            quantity: 1,
-            image: product.image,
-            category: product.category
+            id: product.id, name: product.name, price: product.price * 0.8, // Цена со скидкой 20%
+            quantity: 1, image: product.image, category: product.category
         });
     }
     localStorage.setItem('cart', JSON.stringify(cart));
@@ -38,9 +42,7 @@ function addToCart(productId) {
 function renderStars(rating) {
     const full = Math.floor(rating);
     let stars = '';
-    for (let i = 0; i < 5; i++) {
-        stars += i < full ? '<i class="fas fa-star"></i>' : '<i class="far fa-star"></i>';
-    }
+    for (let i = 0; i < 5; i++) stars += i < full ? '<i class="fas fa-star"></i>' : '<i class="far fa-star"></i>';
     return stars;
 }
 
@@ -68,36 +70,22 @@ function renderDeals() {
 }
 
 function startCountdown() {
-    const end = new Date();
-    end.setDate(end.getDate() + 2);
-    end.setHours(23, 59, 59, 999);
-    
+    const end = new Date(); end.setDate(end.getDate() + 2); end.setHours(23, 59, 59, 999);
     function update() {
-        const now = new Date();
-        const diff = end - now;
+        const diff = end - new Date();
         if (diff <= 0) return;
-        
-        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((diff % (86400000)) / 3600000);
-        const mins = Math.floor((diff % 3600000) / 60000);
-        const secs = Math.floor((diff % 60000) / 1000);
-        
-        document.getElementById('days').textContent = days.toString().padStart(2, '0');
-        document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
-        document.getElementById('minutes').textContent = mins.toString().padStart(2, '0');
-        document.getElementById('seconds').textContent = secs.toString().padStart(2, '0');
+        document.getElementById('days').textContent = Math.floor(diff / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+        document.getElementById('hours').textContent = Math.floor((diff % (86400000)) / 3600000).toString().padStart(2, '0');
+        document.getElementById('minutes').textContent = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
+        document.getElementById('seconds').textContent = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
     }
-    
-    update();
-    setInterval(update, 1000);
+    update(); setInterval(update, 1000);
 }
 
-// Search
 if (document.getElementById('searchInput')) {
     document.getElementById('searchInput').addEventListener('input', function(e) {
         const term = e.target.value.toLowerCase();
-        const cards = document.querySelectorAll('.deal-card');
-        cards.forEach(card => {
+        document.querySelectorAll('.deal-card').forEach(card => {
             const title = card.querySelector('h3')?.textContent.toLowerCase() || '';
             card.style.display = title.includes(term) ? 'block' : 'none';
         });
@@ -106,7 +94,7 @@ if (document.getElementById('searchInput')) {
 
 window.addToCart = addToCart;
 
-renderDeals();
+fetchProducts(); // Запускаем загрузку с сервера
 startCountdown();
 updateCartBadge();
 
