@@ -3,26 +3,56 @@ let quantity = 1;
 
 function updateCartBadge() {
     const badge = document.getElementById('cartBadge');
-    if (badge) {
-        const total = cart.reduce((sum, item) => sum + item.quantity, 0);
-        badge.textContent = total;
+    if (badge) badge.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+}
+
+function getProductId() {
+    return parseInt(new URLSearchParams(window.location.search).get('id'));
+}
+
+// Загружаем один товар с сервера
+async function fetchProduct() {
+    const id = getProductId();
+    if (!id) return;
+
+    try {
+        const product = await apiGetProduct(id);
+        
+        renderProduct(product);
+        fetchRelated(id, product.category);
+    } catch (error) {
+        document.getElementById('productDetail').innerHTML = '<p>Товар не найден или ошибка сервера.</p>';
+    }
+}
+
+// Загружаем все товары, чтобы найти похожие
+async function fetchRelated(currentId, category) {
+    try {
+        // фильтр по категории выполняет сервер
+        const { items } = await apiGetProducts({ category, limit: 5 });
+        const related = items.filter(p => p.id !== currentId).slice(0, 4);
+        renderRelated(related);
+    } catch (error) {
+        console.error("Ошибка загрузки похожих товаров:", error);
     }
 }
 
 function addToCart(productId, qty = quantity) {
-    const product = products.find(p => p.id === productId);
+    // В реальном проекте тут можно запрашивать товар заново, но для простоты достаем из DOM
+    // Так как у нас теперь нет глобального массива products на этой странице
+    const productName = document.querySelector('.product-info-detail h1').textContent;
+    const productPrice = parseFloat(document.querySelector('.price-detail').textContent.replace('$', ''));
+    const productImg = document.getElementById('mainImage').src;
+    const productCat = document.querySelector('.product-category-badge').textContent;
+
     const existing = cart.find(item => item.id === productId);
     
     if (existing) {
         existing.quantity += qty;
     } else {
         cart.push({
-            id: product.id,
-            name: product.name,
-            price: product.price,
-            quantity: qty,
-            image: product.image,
-            category: product.category
+            id: productId, name: productName, price: productPrice,
+            quantity: qty, image: productImg, category: productCat
         });
     }
     localStorage.setItem('cart', JSON.stringify(cart));
@@ -39,25 +69,11 @@ function addToCart(productId, qty = quantity) {
 function renderStars(rating) {
     const full = Math.floor(rating);
     let stars = '';
-    for (let i = 0; i < 5; i++) {
-        stars += i < full ? '<i class="fas fa-star"></i>' : '<i class="far fa-star"></i>';
-    }
+    for (let i = 0; i < 5; i++) stars += i < full ? '<i class="fas fa-star"></i>' : '<i class="far fa-star"></i>';
     return stars;
 }
 
-function getProductId() {
-    const params = new URLSearchParams(window.location.search);
-    return parseInt(params.get('id'));
-}
-
-function renderProduct() {
-    const id = getProductId();
-    const product = products.find(p => p.id === id);
-    if (!product) {
-        document.getElementById('productDetail').innerHTML = '<p>Product not found</p>';
-        return;
-    }
-    
+function renderProduct(product) {
     const html = `
         <div class="product-detail">
             <div class="product-gallery">
@@ -78,7 +94,7 @@ function renderProduct() {
                 <div class="price-detail">$${product.price.toFixed(2)}</div>
                 <div class="shipping-info">✓ Free shipping</div>
                 <div class="specs">
-                    ${Object.entries(product.specs).map(([k, v]) => `
+                    ${Object.entries(product.specs || {}).map(([k, v]) => `
                         <div class="spec-item"><strong>${k.replace(/([A-Z])/g, ' $1').trim()}:</strong><span>${v}</span></div>
                     `).join('')}
                 </div>
@@ -90,15 +106,13 @@ function renderProduct() {
                 </div>
                 <button id="addToCartBtn" class="add-to-cart-detail" onclick="addToCart(${product.id})">Add to Cart</button>
                 
-                <!-- ACCORDION COMPONENT -->
                 <div class="accordion-container">
                     <div class="accordion-item">
                         <button class="accordion-header" id="accordionBtn1">
-                            <span>📦 Product Features</span>
-                            <i class="fas fa-chevron-down"></i>
+                            <span>📦 Product Features</span><i class="fas fa-chevron-down"></i>
                         </button>
                         <div class="accordion-content" id="accordionContent1">
-                            <p>${product.extendedDesc}</p>
+                            <p>${product.extendedDesc || ''}</p>
                             <ul style="margin-top: 10px; padding-left: 20px;">
                                 <li>✓ 1 year warranty</li>
                                 <li>✓ Free returns within 30 days</li>
@@ -106,31 +120,13 @@ function renderProduct() {
                             </ul>
                         </div>
                     </div>
-                    
                     <div class="accordion-item">
                         <button class="accordion-header" id="accordionBtn2">
-                            <span>📋 Shipping & Returns</span>
-                            <i class="fas fa-chevron-down"></i>
+                            <span>📋 Shipping & Returns</span><i class="fas fa-chevron-down"></i>
                         </button>
                         <div class="accordion-content" id="accordionContent2">
-                            <p><strong>Shipping:</strong> Free standard shipping on all orders over $50. Express shipping available at checkout.</p>
-                            <p><strong>Returns:</strong> Not satisfied? Return within 30 days for a full refund. No questions asked.</p>
-                            <p><strong>Warranty:</strong> All products come with manufacturer's warranty.</p>
-                        </div>
-                    </div>
-                    
-                    <div class="accordion-item">
-                        <button class="accordion-header" id="accordionBtn3">
-                            <span>❓ Frequently Asked Questions</span>
-                            <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <div class="accordion-content" id="accordionContent3">
-                            <p><strong>Q: Is this product authentic?</strong></p>
-                            <p>A: Yes, all our products are 100% authentic with manufacturer warranty.</p>
-                            <p><strong>Q: How long does shipping take?</strong></p>
-                            <p>A: Standard shipping takes 3-5 business days.</p>
-                            <p><strong>Q: Can I track my order?</strong></p>
-                            <p>A: Yes, tracking information is provided via email after purchase.</p>
+                            <p><strong>Shipping:</strong> Free standard shipping on all orders over $50.</p>
+                            <p><strong>Returns:</strong> Return within 30 days for a full refund.</p>
                         </div>
                     </div>
                 </div>
@@ -140,7 +136,6 @@ function renderProduct() {
     
     document.getElementById('productDetail').innerHTML = html;
     
-    // Thumbnails
     document.querySelectorAll('.thumbnail').forEach(thumb => {
         thumb.addEventListener('click', () => {
             document.getElementById('mainImage').src = thumb.src;
@@ -148,11 +143,9 @@ function renderProduct() {
             thumb.classList.add('active');
         });
     });
-    
-    // Setup accordions
+
     setupAccordion('accordionBtn1', 'accordionContent1');
     setupAccordion('accordionBtn2', 'accordionContent2');
-    setupAccordion('accordionBtn3', 'accordionContent3');
 }
 
 function setupAccordion(btnId, contentId) {
@@ -170,10 +163,7 @@ function setupAccordion(btnId, contentId) {
     }
 }
 
-function renderRelated() {
-    const id = getProductId();
-    const current = products.find(p => p.id === id);
-    const related = products.filter(p => p.category === current?.category && p.id !== id).slice(0, 4);
+function renderRelated(related) {
     const container = document.getElementById('relatedProducts');
     if (container && related.length) {
         container.innerHTML = related.map(p => `
@@ -182,10 +172,7 @@ function renderRelated() {
                 <div class="product-info">
                     <div class="product-category">${p.category}</div>
                     <h3 class="product-title">${p.name}</h3>
-                    <div class="rating">
-                        <div class="stars">${renderStars(p.rating)}</div>
-                        <span class="review-count">(${p.reviewCount})</span>
-                    </div>
+                    <div class="rating"><div class="stars">${renderStars(p.rating)}</div></div>
                     <div class="product-price">$${p.price.toFixed(2)}</div>
                 </div>
             </div>
@@ -193,24 +180,14 @@ function renderRelated() {
     }
 }
 
-function incrementQty() {
-    quantity++;
-    document.getElementById('qtyDisplay').textContent = quantity;
-}
-
-function decrementQty() {
-    if (quantity > 1) {
-        quantity--;
-        document.getElementById('qtyDisplay').textContent = quantity;
-    }
-}
+function incrementQty() { quantity++; document.getElementById('qtyDisplay').textContent = quantity; }
+function decrementQty() { if (quantity > 1) { quantity--; document.getElementById('qtyDisplay').textContent = quantity; } }
 
 window.addToCart = addToCart;
 window.incrementQty = incrementQty;
 window.decrementQty = decrementQty;
 
-renderProduct();
-renderRelated();
+fetchProduct(); // Запускаем загрузку с сервера
 updateCartBadge();
 
 window.addEventListener('cartUpdated', () => {
