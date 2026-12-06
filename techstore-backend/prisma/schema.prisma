@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  customer
+  admin
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  role         Role     @default(customer)
+  createdAt    DateTime @default(now()) @map("created_at")
+  cart         Cart?
+
+  @@map("users")
+}
+
+model Product {
+  id               Int        @id @default(autoincrement())
+  title            String     @db.VarChar(255)
+  shortDescription String?    @map("short_description") @db.VarChar(500)
+  description      String     @db.Text
+  category         String     @default("OTHER") @db.VarChar(100)
+  price            Decimal    @db.Decimal(10, 2)
+  rating           Float      @default(0)
+  reviewCount      Int        @default(0) @map("review_count")
+  images           Json
+  specs            Json?
+  stockQuantity    Int        @default(0) @map("stock_quantity")
+  // soft-delete: товар скрывается из каталога, но остаётся для истории
+  deletedAt        DateTime?  @map("deleted_at")
+  createdAt        DateTime   @default(now()) @map("created_at")
+  cartItems        CartItem[]
+
+  @@index([price])
+  @@index([title])
+  @@index([category])
+  @@index([deletedAt])
+  @@map("products")
+}
+
+model PromoCode {
+  id                 Int     @id @default(autoincrement())
+  code               String  @unique @db.VarChar(50)
+  discountPercentage Int     @map("discount_percentage")
+  isActive           Boolean @default(true) @map("is_active")
+  carts              Cart[]
+
+  @@map("promo_codes")
+}
+
+model Cart {
+  id          Int        @id @default(autoincrement())
+  userId      Int        @unique @map("user_id")
+  promoCodeId Int?       @map("promo_code_id")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  promoCode   PromoCode? @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  items       CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id        Int     @id @default(autoincrement())
+  cartId    Int     @map("cart_id")
+  productId Int     @map("product_id")
+  quantity  Int     @default(1)
+  cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+  @@map("cart_items")
+}
