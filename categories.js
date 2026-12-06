@@ -1,4 +1,15 @@
 let cart = JSON.parse(localStorage.getItem('cart')) || [];
+let products = []; // Данные будут загружаться с сервера
+
+async function fetchProducts() {
+    try {
+        products = await apiGetAllProducts();
+        renderCategories(); // Рисуем категории, когда данные пришли
+    } catch (error) {
+        console.error("Ошибка загрузки:", error);
+        document.getElementById('categoriesGrid').innerHTML = '<p style="color:red;">Ошибка сервера.</p>';
+    }
+}
 
 function updateCartBadge() {
     const badge = document.getElementById('cartBadge');
@@ -16,12 +27,8 @@ function addToCart(productId) {
         existing.quantity++;
     } else {
         cart.push({
-            id: product.id,
-            name: product.name,
-            price: product.price,
-            quantity: 1,
-            image: product.image,
-            category: product.category
+            id: product.id, name: product.name, price: product.price,
+            quantity: 1, image: product.image, category: product.category
         });
     }
     localStorage.setItem('cart', JSON.stringify(cart));
@@ -52,19 +59,12 @@ function renderCategories() {
     });
     
     const icons = {
-        'AUDIO': 'fas fa-headphones',
-        'COMPUTERS': 'fas fa-laptop',
-        'WEARABLES': 'fas fa-clock',
-        'PHOTOGRAPHY': 'fas fa-camera',
-        'TABLETS': 'fas fa-tablet-alt'
+        'AUDIO': 'fas fa-headphones', 'COMPUTERS': 'fas fa-laptop',
+        'WEARABLES': 'fas fa-clock', 'PHOTOGRAPHY': 'fas fa-camera', 'TABLETS': 'fas fa-tablet-alt'
     };
-    
     const desc = {
-        'AUDIO': 'Premium sound equipment',
-        'COMPUTERS': 'High-performance computing',
-        'WEARABLES': 'Smart fitness & health',
-        'PHOTOGRAPHY': 'Capture every moment',
-        'TABLETS': 'Portable productivity'
+        'AUDIO': 'Premium sound equipment', 'COMPUTERS': 'High-performance computing',
+        'WEARABLES': 'Smart fitness & health', 'PHOTOGRAPHY': 'Capture every moment', 'TABLETS': 'Portable productivity'
     };
     
     const grid = document.getElementById('categoriesGrid');
@@ -106,12 +106,10 @@ function showCategory(category) {
     section.scrollIntoView({ behavior: 'smooth' });
 }
 
-// Search
 if (document.getElementById('searchInput')) {
     document.getElementById('searchInput').addEventListener('input', function(e) {
         const term = e.target.value.toLowerCase();
-        const cards = document.querySelectorAll('.category-card');
-        cards.forEach(card => {
+        document.querySelectorAll('.category-card').forEach(card => {
             const title = card.querySelector('h3')?.textContent.toLowerCase() || '';
             card.style.display = title.includes(term) ? 'block' : 'none';
         });
@@ -121,7 +119,7 @@ if (document.getElementById('searchInput')) {
 window.addToCart = addToCart;
 window.showCategory = showCategory;
 
-renderCategories();
+fetchProducts(); // Запускаем загрузку с сервера
 updateCartBadge();
 
 window.addEventListener('cartUpdated', () => {

@@ -1,4 +1,20 @@
 let cart = JSON.parse(localStorage.getItem('cart')) || [];
+// Теперь массив пустой. Он заполнится данными с нашего Express-сервера!
+let products = []; 
+
+// 1. Загружаем товары с бэкенда
+async function fetchProducts() {
+    try {
+        products = await apiGetAllProducts(); // Получаем товары с сервера (GET /api/products)
+        renderProducts(); // Отрисовываем их, когда данные пришли
+    } catch (error) {
+        console.error("Ошибка загрузки товаров:", error);
+        const grid = document.getElementById('productsGrid');
+        if (grid) {
+            grid.innerHTML = '<p style="color:red; text-align:center;">Ошибка сервера. Убедитесь, что backend (node server.js) запущен.</p>';
+        }
+    }
+}
 
 function updateCartBadge() {
     const badge = document.getElementById('cartBadge');
@@ -16,6 +32,8 @@ function saveCart() {
 
 function addToCart(productId) {
     const product = products.find(p => p.id === productId);
+    if (!product) return;
+
     const existing = cart.find(item => item.id === productId);
     
     if (existing) {
@@ -52,15 +70,15 @@ function renderStars(rating) {
 function getFilteredProducts() {
     let filtered = [...products];
     
-    // Rating filter - ЧЕКБОКСЫ (выбираем максимальный рейтинг из отмеченных)
+    // Rating filter
     const ratingCheckboxes = document.querySelectorAll('.rating-filters input:checked');
     if (ratingCheckboxes.length > 0) {
         const selectedRatings = Array.from(ratingCheckboxes).map(cb => parseInt(cb.value));
-        const minRating = Math.max(...selectedRatings); // Берем максимальный выбранный рейтинг
+        const minRating = Math.max(...selectedRatings);
         filtered = filtered.filter(p => p.rating >= minRating);
     }
     
-    // Price filter - СЛАЙДЕР
+    // Price filter
     const priceSlider = document.getElementById('priceSlider');
     let maxPrice = 3000;
     if (priceSlider) {
@@ -85,7 +103,6 @@ function renderProducts() {
     else if (sort === 'price-desc') filtered.sort((a, b) => b.price - a.price);
     else if (sort === 'rating-desc') filtered.sort((a, b) => b.rating - a.rating);
     
-    // Update products count
     const countEl = document.getElementById('productsCount');
     if (countEl) {
         countEl.textContent = `${filtered.length} products found`;
@@ -116,13 +133,11 @@ function renderProducts() {
 }
 
 function setupFilters() {
-    // Rating checkboxes
     const ratingCheckboxes = document.querySelectorAll('.rating-filters input');
     ratingCheckboxes.forEach(cb => {
         cb.addEventListener('change', renderProducts);
     });
     
-    // Price slider
     const priceSlider = document.getElementById('priceSlider');
     if (priceSlider) {
         priceSlider.addEventListener('input', function() {
@@ -135,13 +150,10 @@ function setupFilters() {
         });
     }
     
-    // Clear filters button
     const clearBtn = document.getElementById('clearFilters');
     if (clearBtn) {
         clearBtn.addEventListener('click', () => {
-            // Clear rating checkboxes
             ratingCheckboxes.forEach(cb => cb.checked = false);
-            // Reset price slider
             if (priceSlider) {
                 priceSlider.value = 3000;
                 const priceValues = document.querySelectorAll('.price-values span');
@@ -186,7 +198,7 @@ document.querySelectorAll('.newsletter-form').forEach(form => {
 
 // Initialize
 setupFilters();
-renderProducts();
+fetchProducts(); // <-- ВАЖНО: Вызываем загрузку с сервера вместо renderProducts()
 updateCartBadge();
 
 window.addEventListener('cartUpdated', () => {
