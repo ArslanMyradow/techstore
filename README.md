@@ -1,4 +1,5 @@
 # TechStore
+https://i.pinimg.com/736x/bc/56/f3/bc56f3856f7cc17e6c151f358d35acd0.jpg
 
 Интернет-магазин: статический фронтенд (HTML/CSS/JS) + REST API в папке [`techstore-backend`](./techstore-backend).
 
