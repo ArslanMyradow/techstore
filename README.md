@@ -1,5 +1,6 @@
 # TechStore
-https://i.pinimg.com/736x/bc/56/f3/bc56f3856f7cc17e6c151f358d35acd0.jpg
+<img width="580" height="386" alt="bc56f3856f7cc17e6c151f358d35acd0" src="https://github.com/user-attachments/assets/5a912c0e-1147-41a2-b952-493ffa961d72" />
+
 
 Интернет-магазин: статический фронтенд (HTML/CSS/JS) + REST API в папке [`techstore-backend`](./techstore-backend).
 
